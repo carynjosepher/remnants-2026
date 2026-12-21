@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYE Exhibition: Remnants of 2026</title>
+<meta name="claude:search" content="A party website styled like a contemporary art gallery's exhibition page for a New Year's Eve party. White podiums display joke exhibits like a Restoration Hardware receipt, a phone with an unanswered text and a dead houseplant, followed by the evening's program, what guests should bring, an FAQ and an RSVP button. Also called an event page, party invitation site or e-vite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1d1d1f,#efede8);--soft:light-dark(#5c5b58,#b3b0a9);--wall:light-dark(#e9e7e3,#2a2a2d);--wall2:light-dark(#d9d6d0,#1f1f22);--floor:light-dark(#e3dcd0,#3a362f);--pod:light-dark(#fbfbfa,#e9e7e2);--podside:light-dark(#e4e2de,#c9c6bf);--rule:light-dark(#dedbd5,#34343a);--gold:light-dark(#6e1a2b,#e08a9b);--wine:#6e1a2b;--card:light-dark(#f6f4f0,#1b1b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+a{color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;line-height:1;margin:0;letter-spacing:.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;text-transform:uppercase}
+.top a{text-decoration:none;font-size:18px}
+.hero{display:block;width:100%;height:auto;max-height:600px;object-fit:cover;object-position:50% 75%}
+.inv{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-size:clamp(19px,2.2vw,24px);color:var(--soft);margin:0 0 10px}
+.date{margin:14px 0 2px!important}
+.host{margin:0;color:var(--soft);font-size:16px}
+.sign{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-size:22px;color:#f4f2ee!important;margin:36px 0 0}
+.sign span{font-size:34px}
+.caps{margin:0;padding:12px 0 16px;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.6;color:var(--soft)}
+.caps b{color:var(--ink);font-weight:600}
+.letter{max-width:760px;padding-top:32px}
+.letter p{margin:0 0 16px}
+.letter .dear{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-size:26px}
+.letter h2{font-size:clamp(26px,3.4vw,34px);margin:32px 0 8px}
+.dut{margin:0 0 24px;padding:0;list-style:none;counter-reset:d}
+.dut li{counter-increment:d;display:grid;grid-template-columns:2.4em minmax(0,1fr);padding:14px 0;border-top:1px solid var(--rule)}
+.dut li::before{content:counter(d,upper-roman)".";font-family:"Bodoni Moda",Georgia,serif;font-size:24px;color:var(--gold);line-height:1.2}
+.dut h3{font-size:24px;margin:2px 0 4px}
+.dut p{margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 20px}
+.facts dt{font-weight:500;font-size:14px;color:var(--soft)}
+.facts dd{margin:0;font-size:18px}
+.close{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-size:20px;margin-top:24px!important}
+.close span{font-size:32px}.close small{font-family:Jost,sans-serif;font-style:normal;font-size:15px;color:var(--soft)}
+.btn.dark{background:var(--wine);color:#fff}
+.btn.dark:hover{background:#8a2438}
+.btn.dark:focus-visible{outline-color:var(--wine)}
+.top a{color:var(--gold)}
+.caps b,.dut h3{color:var(--gold)}
+.hero-text{padding:8px 0 28px}
+.date{font-family:"Bodoni Moda",Georgia,serif;font-size:clamp(18px,2.2vw,24px);text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+h1{font-size:clamp(44px,8vw,96px)}
+h1 span{display:block;color:var(--gold)}
+.lede{font-size:clamp(18px,2vw,21px);max-width:60ch;margin:20px 0 0}
+section{padding:56px 0 8px}
+h2{font-size:clamp(34px,5vw,52px);margin-bottom:10px}
+.sub{color:var(--soft);max-width:62ch;margin:0 0 28px}
+.coll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:20px}
+.plac{}
+.plac b{border-top:2px solid var(--ink);padding-top:12px}
+.plac b{display:block;font-family:"Bodoni Moda",Georgia,serif;font-weight:400;font-style:italic;font-size:22px;line-height:1.2}
+.plac small{display:block;color:var(--soft);font-size:14px;margin:4px 0 8px}
+.plac p{margin:0;font-size:16px}
+.bring{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.bring div{background:var(--card);padding:28px}
+.bring em{font-family:"Bodoni Moda",Georgia,serif;font-size:44px;color:var(--gold);font-style:normal;line-height:1}
+.bring h3{font-size:32px;margin:8px 0 10px}
+.bring p{margin:0 0 10px}
+.prog{list-style:none;margin:0;padding:0}
+.prog li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--rule)}
+.prog time{font-family:"Bodoni Moda",Georgia,serif;font-size:19px;color:var(--soft)}
+.prog h3{font-size:28px;margin-bottom:4px}
+.prog p{margin:0;max-width:62ch}
+.prog .key time,.prog .key h3{color:var(--gold)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 48px}
+.two h3{font-size:28px;margin-bottom:6px}
+.two p{margin:0}
+.faq dt{font-weight:500;margin-top:18px}
+.faq dd{margin:4px 0 0;color:var(--soft)}
+.rsvp{background:var(--wine);color:#f4f2ee;margin-top:64px;padding:64px 0}
+.rsvp h2{color:#f4f2ee}
+.rsvp p{color:#ecd9dc;max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 44px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);gap:10px;background:#f4f2ee;color:var(--wine);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;text-transform:uppercase;text-decoration:none;letter-spacing:.04em;margin-top:16px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
+.btn:hover{background:#ffffff}
+.btn:focus-visible{outline:3px solid #f4f2ee;outline-offset:3px}
+.btn[aria-disabled=true]{pointer-events:none}
+.note{font-size:14px;color:#e2c6cb;margin-top:12px}
+footer{padding:36px 20px 48px;text-align:center;color:var(--soft);font-size:14px}
+@media(max-width:600px){.prog li{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span>Remnants of 2026</span><a href="#rsvp">RSVP</a></header>
+</div>
+<div class="wrap">
+  <div class="hero-text">
+    <p class="inv">You are cordially invited to the opening of</p>
+    <h1>NYE Exhibition: <span>Remnants of 2026</span></h1>
+    <p class="date">One night only · Dec 31</p>
+    <p class="host">Hosted by Caryn, Head Curator</p>
+  </div>
+  <img class="hero" src="hero.jpg" width="2000" height="1247" alt="A gallery with five white podiums displaying a phone showing a text conversation, a Restoration Hardware receipt, a red General Admission wristband, a dead potted plant and a gym pass key tag">
+  <p class="caps" id="collection">Left to right: <b>Read; Not Replied</b>, iPhone still on 4%. <i>Left on read, one of many.</i> <b>Untitled (Receipt)</b>, thermal paper. <i>$12,179.79 at RH. Still paying for it.</i> <b>General Admission</b>, wristband, never removed. <i>Still not ready to cut it off.</i> <b>Gerald</b>, houseplant, deceased. <i>He tried. We both did.</i> <b>New Year, New Me</b>, gym pass and keys. <i>Used twice, both in January.</i></p>
+</div>
+
+<div class="wrap">
+
+  <section id="letter" class="letter">
+    <p class="dear">Dear Artist,</p>
+    <p>Congratulations. Our selection committee (Caryn) has reviewed your 2026 and found it deeply exhibitable.</p>
+    <p>Thank you for agreeing to show your work in <b>Remnants of 2026</b>, an intimate, invitation-only exhibition opening (and closing) on <b>Thursday, December 31</b>. Your piece will be displayed alongside works by a select few fellow artists, each of whom also survived 2026 and has the receipts to prove it.</p>
+    <h2>As an exhibiting artist, you will be expected to:</h2>
+    <ol class="dut">
+      <li><div><h3>Deliver one piece</h3><p>A single object that sums up your 2026, in any medium. For a sense of the curatorial standard, see the works pictured above and <a href="#collection">read their placards</a>. Placards for your own piece will be provided at check-in.</p></div></li>
+      <li><div><h3>Sell it</h3><p>Every work in the exhibition goes up for auction just before we ring in the new year. Your artist talk is your one chance to convince the room it&rsquo;s priceless. The top-selling artist takes home a prize.</p></div></li>
+      <li><div><h3>Pair it with a signature cocktail</h3><p>Bring a batch cocktail or mocktail inspired by your piece, and give it a title worthy of the gallery. A dead houseplant, for example, pairs beautifully with a Gerald Spritz.</p></div></li>
+      <li><div><h3>Stay through the countdown</h3><p>Just after midnight we&rsquo;ll unveil a new piece that every artist contributes to. Details on site.</p></div></li>
+    </ol>
+    <dl class="facts"><div><dt>Installation</dt><dd>7:30 pm, 4070 Illinois Street, San Diego</dd></div><div><dt>Gallery attire</dt><dd>Casual but cute</dd></div></dl>
+    <p>Please confirm your participation by [DATE]. Hoping to bring a guest artist? Just ask the curator when you RSVP. They&rsquo;ll need a piece too.</p>
+    <p class="close">With gratitude,<br><span>Caryn</span><br><small>Head Curator</small></p>
+    <a class="btn dark" href="#rsvp">RSVP</a>
+  </section>
+
+  <section id="details">
+    <h2>Visitor information</h2>
+    <div class="two">
+      <div><h3>Where</h3><p>4070 Illinois Street, San Diego, CA 92104<br>Doors at 7:30 pm.<br><a href="https://www.google.com/maps/search/?api=1&amp;query=4070+Illinois+Street+San+Diego+CA+92104" target="_blank" rel="noopener">Open in Maps</a></p></div>
+      <div><h3>Hors d'oeuvres, loosely curated</h3><p>Small bites, tiny forks. The cheese board is not for sale.</p></div>
+      <div><h3>Dress code</h3><p>Casual but cute. Gallery-opening energy, like you own one interesting earring and have opinions about lighting.</p></div>
+    </div>
+  </section>
+
+  <section id="program">
+    <h2>The program</h2>
+    <p class="sub">Times are approximate, as is the art.</p>
+    <ol class="prog" id="prog"></ol>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently asked questions</h2>
+    <dl class="faq two" id="faqList"></dl>
+  </section>
+</div>
+
+<section class="rsvp" id="rsvp">
+  <div class="wrap">
+    <h2>Will we see you at the opening?</h2>
+    <p>Kindly reply by [DATE] so we know how many podiums to dust. Tell us if you're coming, and give us a sneak peek of your piece and your cocktail's name if you already know them.</p>
+    <a class="btn" id="rsvpBtn" href="#rsvp" target="_blank" rel="noopener">RSVP now <span aria-hidden="true">&rarr;</span></a>
+    <p class="note" id="rsvpNote">The RSVP form opens in a new tab.</p>
+    <p class="sign">See you at the opening.<br><span>Caryn</span></p>
+  </div>
+</section>
+
+<footer>NYE Exhibition: Remnants of 2026 · One night only · Do not touch the art, except at the auction</footer>
+
+<script>
+{
+const RSVP_URL = ""; // paste the Google Form link here
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const prog=[
+  ["7:30 pm","Opening reception","Check in your piece, fill out its placard and pour yourself something signature."],
+  ["Early evening","Artist talks","Each artist presents their piece and makes the case for its value. There will be a bell. Respect the bell."],
+  ["11:30 pm","The Midnight Art Auction","Every piece goes under the hammer. Bidding is in 2027 Bucks. The currency is fake. The rivalries are not. The top-selling artist takes home a prize.",1],
+  ["Midnight","Countdown and unveiling","A toast to the new year, then the reveal of a new work every artist contributes to. Details on site.",1],
+  ["After","Karaoke","The museum becomes a karaoke bar. Management is not responsible for what happens next."]
+];
+document.getElementById('prog').innerHTML=prog.map(([w,t,d,k])=>`<li${k?' class="key"':''}><time>${esc(w)}</time><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('');
+const faq=[
+  ["Do I really have to bring a piece?","Yes. It's your ticket in. Forget it and you'll be exhibited as a performance piece."],
+  ["What if my 2026 was bad?","Even better. Bad years make the best exhibits."],
+  ["Can it be a photo?","Yes, but print it. Phones don't belong in this museum, unless the phone is the art."],
+  ["Will I have to talk?","Briefly. A couple of minutes to sell your piece to the room. You'll be great."],
+  ["Will I lose my piece at the auction?","Only if you want to. Sentimental pieces can go home as a photo instead."],
+  ["Can I bring a guest?","Ask the curator when you RSVP. They'll need a piece too."]
+];
+document.getElementById("faqList").innerHTML=faq.map(([q,a])=>`<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('');
+const b=document.getElementById('rsvpBtn'),n=document.getElementById('rsvpNote');
+if(RSVP_URL.startsWith('https://')){b.href=RSVP_URL}else{b.setAttribute('aria-disabled','true');b.removeAttribute('target');n.textContent='The RSVP form is coming soon.'}
+}
+</script>
+</body>
+</html>

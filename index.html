@@ -179,7 +179,7 @@ const faq=[
 ];
 document.getElementById("faqList").innerHTML=faq.map(([q,a])=>`<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('');
 const b=document.getElementById('rsvpBtn'),n=document.getElementById('rsvpNote');
-if(RSVP_URL.startsWith('https://')){b.href=RSVP_URL}else{b.setAttribute('aria-disabled','true');b.removeAttribute('target');n.textContent='The RSVP form is coming soon.'}
+if(RSVP_URL.startsWith('https://')){b.href=RSVP_URL;document.querySelectorAll('a.btn.dark').forEach(a=>{a.href=RSVP_URL;a.target='_blank';a.rel='noopener'})}else{b.setAttribute('aria-disabled','true');b.removeAttribute('target');n.textContent='The RSVP form is coming soon.'}
 }
 </script>
 </body>

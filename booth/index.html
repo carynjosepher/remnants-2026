@@ -131,7 +131,8 @@ const TITLES = [
 ];
 
 /* ---------- the gallery wall guests take home ----------
-   strip.webp has see-through openings; each entry in "slots" is one opening: x, y, width, height.
+   strip.webp holds the wall, the frames and the big "Remnants of 2026" (lettered in Art Galleria).
+   It has see-through openings; each entry in "slots" is one opening: x, y, width, height.
    The first slot is the gold frame. The number of slots is the number of photos taken,
    so a new design needs only a new image and new numbers here. */
 const STRIP = {src: "strip.webp", w: 1400, h: 2700,
@@ -188,8 +189,6 @@ function drawStrip({photos, order, title}) {
   ctx.drawImage(STRIP.img, 0, 0);
   placard(ctx, STRIP.card, title, [MEDIUM, PLACE]);
   ctx.textAlign = "center"; ctx.fillStyle = "#6e1a2b";
-  ctx.font = '700 132px "Barlow Condensed", "Arial Narrow", sans-serif';
-  ctx.fillText("REMNANTS OF 2026", 700, 2565);
   ctx.font = 'italic 500 44px "Bodoni Moda", Georgia, serif';
   ctx.fillText("One night only, December 31", 700, 2634);
 }

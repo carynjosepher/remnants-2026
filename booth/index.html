@@ -47,10 +47,14 @@ button:disabled{opacity:.45}
 #hint{margin:0 auto 12px;max-width:34em;color:var(--soft);min-height:1.45em}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
 @media(max-width:520px){.main{width:100%}#controls .main{order:-1}.row{gap:8px}#controls button:not(.main){padding:0 16px;font-size:16px;min-height:46px}#hint{font-size:16px;margin-bottom:8px}}
-/* a phone held sideways: buttons beside the frame */
+/* wide screens: the frame stays upright, with the buttons beside it */
+@media(orientation:landscape){
+  #booth{flex-direction:row}#area{height:100%}#controls{width:300px;padding:16px}#controls .row{flex-direction:column}
+  #controls .main{width:100%;padding:0 12px}
+}
+@media(orientation:landscape) and (min-width:1200px){#booth{padding-left:300px}}
 @media(orientation:landscape) and (max-height:560px){
-  #booth{flex-direction:row}#area{height:100%}#controls{width:230px;padding:12px}#controls .row{flex-direction:column}
-  #controls .main{width:100%;padding:0 12px;min-height:52px;font-size:23px}#controls .row{gap:6px}
+  #controls{width:230px;padding:12px}#controls .main{min-height:52px;font-size:23px}#controls .row{gap:6px}
   #controls button:not(.main){min-height:44px;font-size:16px}#hint{font-size:15px;line-height:1.3;margin-bottom:8px}
 }
 
@@ -136,22 +140,19 @@ const STRIP = {src: "strip.webp", w: 1400, h: 3010,
   slots: [[275, 215, 850, 1010], [164, 1494, 482, 662], [844, 1504, 382, 322], [820, 2005, 330, 360]],
   card: [110, 2275, 500, 130]};
 
-/* ---------- the frame around the live camera, upright and sideways ---------- */
-const FRAMES = {
-  portrait:  {src: "portrait.webp",  w: 1500, h: 2000, open: [240, 230, 1020, 1310], card: [430, 1752, 640, 178]},
-  landscape: {src: "landscape.webp", w: 2000, h: 1500, open: [280, 220, 1440, 840],  card: [680, 1272, 640, 168]}
-};
+/* ---------- the frame around the live camera: always upright, like a photo booth photo ---------- */
+const LIVE = {src: "portrait.webp", w: 1500, h: 2000, open: [240, 230, 1020, 1310], card: [430, 1752, 640, 178]};
 
 const video = $("video"), art = $("art"), ctx = art.getContext("2d");
 let mode = "intro";          // intro | live | counting | shot | gallery
-let frame = FRAMES.portrait, stream = null, facing = "user", shot = null, idle = 0, lastTitle = "", opening = false;
+let frame = LIVE, stream = null, facing = "user", shot = null, idle = 0, lastTitle = "", opening = false;
 
 /* ---------- drawing ---------- */
 function loadImage(src) {
   return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("Could not load " + src)); i.src = src; });
 }
 const ready = Promise.all([
-  ...[STRIP, ...Object.values(FRAMES)].map(async f => { f.img = await loadImage(f.src); }),
+  ...[STRIP, LIVE].map(async f => { f.img = await loadImage(f.src); }),
   document.fonts.load('italic 500 46px "Bodoni Moda"', "A").catch(() => {}),
   document.fonts.load('700 130px "Barlow Condensed"', "A").catch(() => {}),
   document.fonts.load('400 25px Jost', "A").catch(() => {})
@@ -189,11 +190,12 @@ function drawStrip({photos, order, title}) {
   ctx.font = 'italic 500 44px "Bodoni Moda", Georgia, serif';
   ctx.fillText("One night only, December 31", 700, 2952);
 }
-// The whole camera picture. Never mirrored, so writing reads correctly.
+// Exactly what the live frame shows, upright even when the camera is wide. Never mirrored, so writing reads correctly.
 function grab() {
-  const s = Math.min(1, 1500 / Math.max(video.videoWidth, video.videoHeight)), c = document.createElement("canvas");
-  c.width = Math.round(video.videoWidth * s); c.height = Math.round(video.videoHeight * s);
-  c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+  const vw = video.videoWidth, vh = video.videoHeight, shape = LIVE.open[2] / LIVE.open[3];
+  const w = Math.min(vw, vh * shape), h = w / shape, s = Math.min(1, 1500 / h), c = document.createElement("canvas");
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext("2d").drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, c.width, c.height);
   return c;
 }
 function shuffled(n) {
@@ -204,10 +206,6 @@ function shuffled(n) {
 
 function layout() {
   if ($("booth").hidden) return;
-  if (mode === "live") {
-    const f = innerWidth > innerHeight ? FRAMES.landscape : FRAMES.portrait;
-    if (f !== frame) { frame = f; drawLive(); }
-  }
   const a = $("area"), s = Math.min(a.clientWidth / frame.w, a.clientHeight / frame.h);
   $("stage").style.width = frame.w * s + "px"; $("stage").style.height = frame.h * s + "px";
   $("stage").classList.toggle("strip", frame === STRIP);
@@ -275,7 +273,7 @@ function show(m) {
 }
 function live() {
   shot = null; clearTimeout(idle);
-  frame = innerWidth > innerHeight ? FRAMES.landscape : FRAMES.portrait;
+  frame = LIVE;
   drawLive(); show("live"); hint(`${STRIP.slots.length} photos. ${COUNTDOWN} seconds to pose, then ${BETWEEN} between each.`); layout();
   if (video.paused) video.play().catch(() => {});
 }

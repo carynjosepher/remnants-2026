@@ -123,11 +123,9 @@ const MEDIUM = "Mixed company and champagne, 2026";
 const PLACE = "Remnants of 2026, San Diego";
 const WAITING_TITLE = "Untitled (Your Face Here)";
 const TITLES = [
-  "Still Life with Champagne", "Survivors, 2026", "Untitled (We Tried)", "The Last Good Decision",
-  "Portrait of a Group Chat", "Study in Poor Judgment", "Nobody Blinked, Allegedly", "Composition in Cheese and Regret",
-  "The Unread Messages", "Self-Portrait, Slightly Late", "Girl with a Prior Engagement", "After the Second Cocktail",
-  "The Year in Review", "Figures Avoiding Their Inbox", "On Loan from 2026", "Emotional Support Humans",
-  "The Persistence of Snacks", "Untitled (Good Side)", "Priceless, Bidding Starts at $4", "New Year, Same Us"
+  "The Good Company Collection", "Masterpieces, All of Them", "Still Life with Champagne",
+  "Portrait of a Very Good Night", "Joy, Mixed Media", "Too Pretty to Auction",
+  "Critics Were Not Invited", "Please Do Not Touch the Artists"
 ];
 
 /* ---------- the gallery wall guests take home ----------
@@ -190,7 +188,7 @@ function drawStrip({photos, order, title}) {
   placard(ctx, STRIP.card, title, [MEDIUM, PLACE]);
   ctx.textAlign = "center"; ctx.fillStyle = "#6e1a2b";
   ctx.font = 'italic 500 44px "Bodoni Moda", Georgia, serif';
-  ctx.fillText("One night only, December 31", 700, 2634);
+  ctx.fillText("One night only, December 31", 700, 2644);
 }
 // The whole camera picture. Never mirrored, so writing reads correctly.
 function grab() {

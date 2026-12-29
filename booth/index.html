@@ -46,7 +46,7 @@ button:disabled{opacity:.45}
 #controls{flex:none;padding:6px 16px 18px;text-align:center}
 #hint{margin:0 auto 12px;max-width:34em;color:var(--soft);min-height:1.45em}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
-@media(max-width:520px){.main{width:100%;order:-1}.row{gap:8px}#controls button:not(.main){padding:0 16px;font-size:16px;min-height:46px}#hint{font-size:16px;margin-bottom:8px}}
+@media(max-width:520px){.main{width:100%}#controls .main{order:-1}.row{gap:8px}#controls button:not(.main){padding:0 16px;font-size:16px;min-height:46px}#hint{font-size:16px;margin-bottom:8px}}
 /* a phone held sideways: buttons beside the frame */
 @media(orientation:landscape) and (max-height:560px){
   #booth{flex-direction:row}#area{height:100%}#controls{width:230px;padding:12px}#controls .row{flex-direction:column}
@@ -65,7 +65,7 @@ h2{font-size:clamp(32px,6vw,48px)}
 .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto 8px}
 #gallery p{max-width:1100px;margin:0 auto 20px;color:var(--soft)}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1100px;margin:0 auto 24px}
-#grid button{padding:0;border:0;border-radius:0;aspect-ratio:14/27}
+#grid button{padding:0;border:0;border-radius:0;aspect-ratio:140/301}
 #grid img{width:100%;height:100%;object-fit:contain;display:block}
 #saves{max-width:1100px;margin:0 auto;justify-content:flex-start}
 </style>
@@ -120,7 +120,6 @@ const COUNTDOWN = 5;                       // seconds between the tap and the fi
 const BETWEEN = 3;                         // seconds between the photos after that
 const IDLE_MINUTES = 3;                    // a finished wall gives way to the camera after this
 const MEDIUM = "Mixed company and champagne, 2026";
-const PLACE = "Remnants of 2026, San Diego";
 const WAITING_TITLE = "Untitled (Your Face Here)";
 const TITLES = [
   "The Good Company Collection", "Masterpieces, All of Them", "Still Life with Champagne",
@@ -133,7 +132,7 @@ const TITLES = [
    It has see-through openings; each entry in "slots" is one opening: x, y, width, height.
    The first slot is the gold frame. The number of slots is the number of photos taken,
    so a new design needs only a new image and new numbers here. */
-const STRIP = {src: "strip.webp", w: 1400, h: 2700,
+const STRIP = {src: "strip.webp", w: 1400, h: 3010,
   slots: [[275, 215, 850, 1010], [164, 1494, 482, 662], [844, 1504, 382, 322], [820, 2005, 330, 360]],
   card: [110, 2275, 500, 130]};
 
@@ -158,14 +157,14 @@ const ready = Promise.all([
   document.fonts.load('400 25px Jost', "A").catch(() => {})
 ]);
 
-function placard(c, [x, y, w, h], title, lines) {
-  const mid = x + w / 2, big = h * .26, small = h * .145;
+function placard(c, [x, y, w, h], title, line) {
+  const mid = x + w / 2, big = h * .26, small = h * .16;
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = "#241216";
   let size = big;
   do { c.font = `italic 500 ${size}px "Bodoni Moda", Georgia, serif`; size -= 1; } while (c.measureText(title).width > w - 40 && size > 16);
-  c.fillText(title, mid, y + h * .42);
+  c.fillText(title, mid, y + h * .49);
   c.fillStyle = "#6a5a55"; c.font = `400 ${small}px Jost, system-ui, sans-serif`;
-  lines.forEach((t, i) => c.fillText(t, mid, y + h * (.64 + .2 * i)));
+  c.fillText(line, mid, y + h * .74);
 }
 function clearTo(f) {
   if (art.width !== f.w || art.height !== f.h) { art.width = f.w; art.height = f.h; }
@@ -174,7 +173,7 @@ function clearTo(f) {
 // The live view: the opening stays see-through and the video shows behind it.
 function drawLive(note) {
   clearTo(frame); ctx.drawImage(frame.img, 0, 0);
-  placard(ctx, frame.card, WAITING_TITLE, [note || MEDIUM, PLACE]);
+  placard(ctx, frame.card, WAITING_TITLE, note || MEDIUM);
 }
 // The gallery wall. order[i] says which photo hangs in slot i.
 function drawStrip({photos, order, title}) {
@@ -185,10 +184,10 @@ function drawStrip({photos, order, title}) {
     ctx.drawImage(p, (p.width - pw) / 2, (p.height - ph) * .32, pw, ph, x, y, w, h);
   });
   ctx.drawImage(STRIP.img, 0, 0);
-  placard(ctx, STRIP.card, title, [MEDIUM, PLACE]);
+  placard(ctx, STRIP.card, title, MEDIUM);
   ctx.textAlign = "center"; ctx.fillStyle = "#6e1a2b";
   ctx.font = 'italic 500 44px "Bodoni Moda", Georgia, serif';
-  ctx.fillText("One night only, December 31", 700, 2644);
+  ctx.fillText("One night only, December 31", 700, 2952);
 }
 // The whole camera picture. Never mirrored, so writing reads correctly.
 function grab() {

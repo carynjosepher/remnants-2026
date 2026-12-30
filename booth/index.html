@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remnants of 2026: Portrait Studio</title>
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#3e0e18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400..500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#3e0e18;--ink:#f7f1e6;--soft:#dfc3c6;--gold:#e7bb62;--wine:#6e1a2b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:18px/1.45 Jost,system-ui,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:500 18px/1.1 Jost,system-ui,sans-serif;color:var(--ink);background:none;border:1.5px solid #a8636f;border-radius:999px;min-height:52px;padding:0 24px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45}
+.main{background:var(--ink);border-color:var(--ink);color:var(--wine);font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em;min-height:64px;padding:0 38px}
+.link{border:0;padding:0 14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+
+#booth{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#area{flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
+#stage{position:relative}
+#stage video,#stage canvas,#window{position:absolute}
+#stage canvas{inset:0;width:100%;height:100%}
+#stage video{object-fit:cover;background:#111}
+#stage video.selfie{transform:scaleX(-1)}
+#window{display:grid;place-items:end center;overflow:hidden}
+#stage.strip video,#stage.strip #count{display:none}
+#stage.strip canvas{box-shadow:0 10px 50px #0008}
+#count{font:700 min(26vh,34vw)/1 "Barlow Condensed","Arial Narrow",sans-serif;padding-bottom:.08em;color:#fff;text-shadow:0 4px 40px #000a}
+#count.tick{animation:tick 1s ease-out}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .7s ease-out}
+@keyframes tick{from{transform:scale(1.25);opacity:.2}25%{transform:none;opacity:1}}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#count.tick,#flash.go{animation:none}button:active{transform:none}}
+
+#controls{flex:none;padding:6px 16px 18px;text-align:center}
+#hint{margin:0 auto 12px;max-width:34em;color:var(--soft);min-height:1.45em}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
+@media(max-width:520px){.main{width:100%}#controls .main{order:-1}.row{gap:8px}#controls button:not(.main){padding:0 16px;font-size:16px;min-height:46px}#hint{font-size:16px;margin-bottom:8px}}
+/* wide screens: the frame stays upright, with the buttons beside it */
+@media(orientation:landscape){
+  #booth{flex-direction:row}#area{height:100%}#controls{width:300px;padding:16px}#controls .row{flex-direction:column}
+  #controls .main{width:100%;padding:0 12px}
+}
+@media(orientation:landscape) and (min-width:1200px){#booth{padding-left:300px}}
+@media(orientation:landscape) and (max-height:560px){
+  #controls{width:230px;padding:12px}#controls .main{min-height:52px;font-size:23px}#controls .row{gap:6px}
+  #controls button:not(.main){min-height:44px;font-size:16px}#hint{font-size:15px;line-height:1.3;margin-bottom:8px}
+}
+
+.sheet{position:fixed;inset:0;background:var(--wall);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 24px 32px}
+#intro{display:grid;place-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#7d2035,var(--wall) 70%)}
+#intro p{max-width:30em;margin:0 0 28px}
+#intro .over{font:italic 400 24px/1.3 "Bodoni Moda",Georgia,serif;margin:0 0 10px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;line-height:1;margin:0}
+h1{font-size:clamp(52px,11vw,104px);margin-bottom:20px}
+h2{font-size:clamp(32px,6vw,48px)}
+#problem{background:#23060d;border-radius:12px;padding:16px 20px;margin:24px 0 0!important}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto 8px}
+#gallery p{max-width:1100px;margin:0 auto 20px;color:var(--soft)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1100px;margin:0 auto 24px}
+#grid button{padding:0;border:0;border-radius:0;aspect-ratio:140/301}
+#grid img{width:100%;height:100%;object-fit:contain;display:block}
+#saves{max-width:1100px;margin:0 auto;justify-content:flex-start}
+</style>
+</head>
+<body>
+
+<main id="booth" hidden>
+  <div id="area">
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="art" role="img" aria-label="Gallery wall of framed portraits"></canvas>
+      <div id="window"><div id="count" aria-live="assertive"></div><div id="flash"></div></div>
+    </div>
+  </div>
+  <div id="controls">
+    <p id="hint" role="status"></p>
+    <div class="row" id="liveRow">
+      <button class="link" id="openGallery">Tonight's photos</button>
+      <button class="main" id="shoot">Take my portraits</button>
+      <button class="link" id="flip">Flip camera</button>
+    </div>
+    <div class="row" id="shotRow" hidden>
+      <button class="main" id="send">Text it to me</button>
+      <button id="rehang">Rehang</button>
+      <button id="discard">Retake</button>
+      <button id="next">Next guest</button>
+    </div>
+  </div>
+</main>
+
+<section id="intro" class="sheet">
+  <p class="over">Remnants of 2026</p>
+  <h1>Portrait Studio</h1>
+  <p>Four photos, one after another. The gallery picks one for the gold frame and hangs the rest. Then text the wall to yourself.</p>
+  <button class="main" id="open">Open the studio</button>
+  <p id="problem" role="alert" hidden></p>
+</section>
+
+<section id="gallery" class="sheet" hidden>
+  <div class="head"><h2>Tonight's photos</h2><button id="closeGallery">Back to the camera</button></div>
+  <p id="galleryNote"></p>
+  <div id="grid"></div>
+  <div class="row" id="saves"></div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- things you might want to change ---------- */
+const COUNTDOWN = 5;                       // seconds between the tap and the first photo
+const BETWEEN = 3;                         // seconds between the photos after that
+const IDLE_MINUTES = 3;                    // a finished wall gives way to the camera after this
+const MEDIUM = "Mixed company and champagne, 2026";
+const WAITING_TITLE = "Untitled (Your Face Here)";
+const TITLES = [
+  "The Good Company Collection", "Masterpieces, All of Them", "Still Life with Champagne",
+  "Portrait of a Very Good Night", "Joy, Mixed Media", "Too Pretty to Auction",
+  "Critics Were Not Invited", "Please Do Not Touch the Artists"
+];
+
+/* ---------- the gallery wall guests take home ----------
+   strip.webp holds the wall, the frames and the big "Remnants of 2026" (lettered in Art Galleria).
+   It has see-through openings; each entry in "slots" is one opening: x, y, width, height.
+   The first slot is the gold frame. The number of slots is the number of photos taken,
+   so a new design needs only a new image and new numbers here. */
+const STRIP = {src: "strip.webp", w: 1400, h: 3010,
+  slots: [[275, 215, 850, 1010], [164, 1494, 482, 662], [844, 1504, 382, 322], [820, 2005, 330, 360]],
+  card: [110, 2275, 500, 130]};
+
+/* ---------- the frame around the live camera: always upright, like a photo booth photo ---------- */
+const LIVE = {src: "portrait.webp", w: 1500, h: 2000, open: [240, 230, 1020, 1310], card: [430, 1752, 640, 178]};
+
+const video = $("video"), art = $("art"), ctx = art.getContext("2d");
+let mode = "intro";          // intro | live | counting | shot | gallery
+let frame = LIVE, stream = null, facing = "user", shot = null, idle = 0, lastTitle = "", opening = false;
+
+/* ---------- drawing ---------- */
+function loadImage(src) {
+  return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("Could not load " + src)); i.src = src; });
+}
+const ready = Promise.all([
+  ...[STRIP, LIVE].map(async f => { f.img = await loadImage(f.src); }),
+  document.fonts.load('italic 500 46px "Bodoni Moda"', "A").catch(() => {}),
+  document.fonts.load('700 130px "Barlow Condensed"', "A").catch(() => {}),
+  document.fonts.load('400 25px Jost', "A").catch(() => {})
+]);
+
+function placard(c, [x, y, w, h], title, line) {
+  const mid = x + w / 2, big = h * .26, small = h * .16;
+  c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = "#241216";
+  let size = big;
+  do { c.font = `italic 500 ${size}px "Bodoni Moda", Georgia, serif`; size -= 1; } while (c.measureText(title).width > w - 40 && size > 16);
+  c.fillText(title, mid, y + h * .49);
+  c.fillStyle = "#6a5a55"; c.font = `400 ${small}px Jost, system-ui, sans-serif`;
+  c.fillText(line, mid, y + h * .74);
+}
+function clearTo(f) {
+  if (art.width !== f.w || art.height !== f.h) { art.width = f.w; art.height = f.h; }
+  ctx.clearRect(0, 0, f.w, f.h);
+}
+// The live view: the opening stays see-through and the video shows behind it.
+function drawLive(note) {
+  clearTo(frame); ctx.drawImage(frame.img, 0, 0);
+  placard(ctx, frame.card, WAITING_TITLE, note || MEDIUM);
+}
+// The gallery wall. order[i] says which photo hangs in slot i.
+function drawStrip({photos, order, title}) {
+  clearTo(STRIP);
+  STRIP.slots.forEach(([x, y, w, h], i) => {
+    const p = photos[order[i]], s = Math.max(w / p.width, h / p.height), pw = w / s, ph = h / s;
+    // When a photo is cut to fit, more comes off the bottom than the top, to keep heads in.
+    ctx.drawImage(p, (p.width - pw) / 2, (p.height - ph) * .32, pw, ph, x, y, w, h);
+  });
+  ctx.drawImage(STRIP.img, 0, 0);
+  placard(ctx, STRIP.card, title, MEDIUM);
+  ctx.textAlign = "center"; ctx.fillStyle = "#6e1a2b";
+  ctx.font = 'italic 500 44px "Bodoni Moda", Georgia, serif';
+  ctx.fillText("One night only, December 31", 700, 2952);
+}
+// Exactly what the live frame shows, upright even when the camera is wide. Never mirrored, so writing reads correctly.
+function grab() {
+  const vw = video.videoWidth, vh = video.videoHeight, shape = LIVE.open[2] / LIVE.open[3];
+  const w = Math.min(vw, vh * shape), h = w / shape, s = Math.min(1, 1500 / h), c = document.createElement("canvas");
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext("2d").drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+function shuffled(n) {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function layout() {
+  if ($("booth").hidden) return;
+  const a = $("area"), s = Math.min(a.clientWidth / frame.w, a.clientHeight / frame.h);
+  $("stage").style.width = frame.w * s + "px"; $("stage").style.height = frame.h * s + "px";
+  $("stage").classList.toggle("strip", frame === STRIP);
+  const [x, y, w, h] = frame.open || [0, 0, frame.w, frame.h];
+  // The video reaches slightly under the moulding so no gap can show at the edge.
+  Object.assign(video.style, {left: x * s - 1 + "px", top: y * s - 1 + "px", width: w * s + 2 + "px", height: h * s + 2 + "px"});
+  Object.assign($("window").style, {left: x * s + "px", top: y * s + "px", width: w * s + "px", height: h * s + "px"});
+}
+new ResizeObserver(layout).observe($("area"));
+
+/* ---------- camera ---------- */
+async function startCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera"), {name: "NotFoundError"});
+  stream?.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: facing, width: {ideal: 1920}, height: {ideal: 1440}}});
+  // Some devices ignore the request and hand back the other camera.
+  const got = stream.getVideoTracks()[0].getSettings?.().facingMode;
+  video.classList.toggle("selfie", (got || facing) === "user");
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+}
+function explain(e) {
+  if (e.name === "NotAllowedError") return "The camera is blocked for this page. In Safari, open the page menu in the address bar, choose Website Settings, set Camera to Allow, then reload.";
+  if (e.name === "NotFoundError") return "This browser can't reach a camera. Try opening the page in Safari.";
+  if (e.name === "NotReadableError") return "Another app is using the camera. Close it and try again.";
+  return "The studio couldn't open. Check the Wi-Fi, reload the page and try again.";
+}
+async function keepAwake() { try { await navigator.wakeLock?.request("screen"); } catch {} }
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || mode === "intro") return;
+  keepAwake();
+  const t = stream?.getVideoTracks()[0];
+  if (!t || t.readyState === "ended" || t.muted) { try { await startCamera(); } catch (e) { fail(e); } }
+  else video.play().catch(() => {});
+});
+function fail(e) {
+  mode = "intro"; $("booth").hidden = $("gallery").hidden = true; $("intro").hidden = false;
+  $("problem").textContent = explain(e); $("problem").hidden = false;
+}
+
+/* ---------- photos kept on this device ---------- */
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open("portrait-studio", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("photos", {keyPath: "id"});
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+db.catch(() => {});
+async function store(how, fn) {
+  const t = (await db).transaction("photos", how), r = fn(t.objectStore("photos"));
+  return new Promise((ok, no) => { t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
+}
+// Stored as bytes: older Safari versions lose Blobs kept in IndexedDB.
+const keep = async s => store("readwrite", o => o.put(s.record));
+const forget = id => store("readwrite", o => o.delete(id));
+const fileOf = r => new File([r.bytes], `remnants-2026-${r.id}.jpg`, {type: "image/jpeg"});
+
+/* ---------- screens ---------- */
+function hint(t) { $("hint").textContent = t; }
+function show(m) {
+  mode = m;
+  $("intro").hidden = true; $("gallery").hidden = m !== "gallery"; $("booth").hidden = m === "gallery";
+  $("liveRow").hidden = m === "shot"; $("shotRow").hidden = m !== "shot";
+  $("liveRow").style.visibility = m === "counting" ? "hidden" : "";
+  $("count").textContent = "";
+}
+function live() {
+  shot = null; clearTimeout(idle);
+  frame = LIVE;
+  drawLive(); show("live"); hint(`${STRIP.slots.length} photos. ${COUNTDOWN} seconds to pose, then ${BETWEEN} between each.`); layout();
+  if (video.paused) video.play().catch(() => {});
+}
+function touchIdle() {
+  clearTimeout(idle);
+  if (mode === "shot") idle = setTimeout(() => { if (mode === "shot") live(); }, IDLE_MINUTES * 60000);
+}
+addEventListener("pointerdown", touchIdle, true);
+
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function shoot() {
+  if (mode !== "live") return;
+  if (!video.videoWidth) { hint("The camera is still warming up. Try again in a second."); return; }
+  show("counting"); hint("Look at the camera, not at yourself.");
+  const n = $("count"), total = STRIP.slots.length, photos = [];
+  for (let k = 1; k <= total; k++) {
+    drawLive(`Photo ${k} of ${total}`);
+    for (let i = k === 1 ? COUNTDOWN : BETWEEN; i > 0; i--) {
+      n.textContent = i; n.classList.remove("tick"); void n.offsetWidth; n.classList.add("tick");
+      await pause(1000);
+      if (mode !== "counting") return;
+    }
+    n.textContent = "";
+    $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+    photos.push(grab());
+    await pause(700);
+    if (mode !== "counting") return;
+  }
+  frame = STRIP;
+  shot = {id: Date.now(), photos, order: shuffled(total), title: newTitle()};
+  show("shot"); $("discard").textContent = "Retake"; $("rehang").hidden = false; $("next").textContent = "Next guest";
+  await finish();
+}
+function newTitle() {
+  let t; do t = TITLES[Math.floor(Math.random() * TITLES.length)]; while (t === lastTitle);
+  return lastTitle = t;
+}
+// The file is made ahead of the tap: Safari only opens its share sheet straight from a tap.
+async function finish() {
+  const s = shot; $("send").disabled = true; s.version = (s.version || 0) + 1; const v = s.version;
+  drawStrip(s); layout(); touchIdle();
+  const blob = await new Promise(r => art.toBlob(r, "image/jpeg", .9));
+  const bytes = await blob.arrayBuffer();
+  if (shot !== s || s.version !== v) return;
+  s.record = {id: s.id, bytes}; s.file = fileOf(s.record);
+  $("send").disabled = false; sendHint();
+  try { await keep(s); if (s.gone) await forget(s.id); } catch { /* sending still works without the stored copy */ }
+}
+const canShare = f => { try { return !!navigator.canShare?.({files: [f]}); } catch { return false; } };
+function sendHint() {
+  const ok = canShare(shot.file);
+  $("send").textContent = ok ? "Text it to me" : "Save it";
+  hint(ok ? "Tap the button, choose Messages, type your own number and send." : "This browser can't open a text, so your wall will download instead.");
+}
+async function send() {
+  const s = shot; if (!s?.file) return;
+  if (!canShare(s.file)) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(s.file); a.download = s.file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000); return;
+  }
+  clearTimeout(idle);
+  try {
+    await navigator.share({files: [s.file]});
+    if (shot === s) hint("Someone else in the photos? Text it again, or tap Next guest.");
+  } catch (e) {
+    if (e.name !== "AbortError" && shot === s) hint("That didn't open. Tap the button once more.");
+  }
+  touchIdle();
+}
+
+/* ---------- tonight's photos ---------- */
+let urls = [];
+const BATCH = 20;
+async function gallery() {
+  show("gallery"); clearTimeout(idle); shot = null;
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  $("grid").textContent = ""; $("saves").textContent = "";
+  let all; try { all = await store("readonly", o => o.getAll()); } catch { $("galleryNote").textContent = "Photos can't be kept in this browser window. Turn off Private Browsing to keep them."; return; }
+  if (mode !== "gallery") return;
+  $("galleryNote").textContent = all.length ? "Tap one to text it again. They are stored only on this device, in this browser." : "Nothing hanging yet. Go take the first one.";
+  for (const r of [...all].reverse()) {
+    const b = document.createElement("button"), i = new Image(), f = fileOf(r), u = URL.createObjectURL(f);
+    urls.push(u); i.src = u; i.alt = "Portrait taken at " + new Date(r.id).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+    b.append(i); b.onclick = () => reopen(r, f, i); $("grid").append(b);
+  }
+  for (let k = 0; k < all.length; k += BATCH) {
+    const files = all.slice(k, k + BATCH).map(fileOf); if (!canShare(files[0])) break;
+    const b = document.createElement("button");
+    b.textContent = all.length <= BATCH ? "Save all to Photos" : `Save ${k + 1} to ${k + files.length}`;
+    b.onclick = () => navigator.share({files}).catch(() => {});
+    $("saves").append(b);
+  }
+}
+async function reopen(r, file, img) {
+  await img.decode().catch(() => {});
+  if (mode !== "gallery") return;
+  frame = STRIP; shot = {id: r.id, file};
+  clearTo(STRIP); ctx.drawImage(img, 0, 0, STRIP.w, STRIP.h);
+  show("shot"); $("discard").textContent = "Delete"; $("rehang").hidden = true; $("next").textContent = "Back to the camera";
+  $("send").disabled = false; sendHint(); layout(); touchIdle();
+}
+
+/* ---------- buttons ---------- */
+$("open").onclick = async () => {
+  if (opening) return; opening = true; $("open").disabled = true; $("problem").hidden = true;
+  try { await Promise.all([ready, startCamera()]); keepAwake(); navigator.storage?.persist?.().catch(() => {}); live(); }
+  catch (e) { fail(e); }
+  opening = false; $("open").disabled = false;
+};
+$("shoot").onclick = shoot;
+$("flip").onclick = async () => {
+  if (mode !== "live") return;
+  facing = facing === "user" ? "environment" : "user"; $("flip").disabled = true;
+  try { await startCamera(); } catch { facing = facing === "user" ? "environment" : "user"; try { await startCamera(); hint("This device only has one camera."); } catch (e) { fail(e); } }
+  $("flip").disabled = false;
+};
+$("send").onclick = send;
+// A new random photo goes in the gold frame, never the one that is there now.
+$("rehang").onclick = () => {
+  if (!shot?.photos) return;
+  const was = shot.order[0];
+  do shot.order = shuffled(shot.photos.length); while (shot.photos.length > 1 && shot.order[0] === was);
+  shot.title = newTitle(); finish();
+};
+$("discard").onclick = () => { const s = shot; if (!s) return; s.gone = true; forget(s.id).catch(() => {}); live(); };
+$("next").onclick = live;
+$("openGallery").onclick = () => { if (mode === "live") gallery(); };
+$("closeGallery").onclick = live;
+addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && mode === "live" && !e.target.closest("button")) { e.preventDefault(); shoot(); } });
+}
+</script>
+</body>
+</html>

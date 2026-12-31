@@ -28,12 +28,13 @@ button:disabled{opacity:.45}
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #area{flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
 #stage{position:relative}
-#stage video,#stage canvas,#window{position:absolute}
+#stage video,#stage canvas,#lens,#window{position:absolute}
 #stage canvas{inset:0;width:100%;height:100%}
-#stage video{object-fit:cover;background:#111}
-#stage video.selfie{transform:scaleX(-1)}
+#lens{overflow:hidden;background:#111}
+#lens.selfie{transform:scaleX(-1)}
+#stage video{object-fit:fill;max-width:none}
 #window{display:grid;place-items:end center;overflow:hidden}
-#stage.strip video,#stage.strip #count{display:none}
+#stage.strip #lens,#stage.strip #count{display:none}
 #stage.strip canvas{box-shadow:0 10px 50px #0008}
 #count{font:700 min(26vh,34vw)/1 "Barlow Condensed","Arial Narrow",sans-serif;padding-bottom:.08em;color:#fff;text-shadow:0 4px 40px #000a}
 #count.tick{animation:tick 1s ease-out}
@@ -43,6 +44,10 @@ button:disabled{opacity:.45}
 @keyframes flash{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#count.tick,#flash.go{animation:none}button:active{transform:none}}
 
+#adjust{position:absolute;top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));z-index:2;border:0;min-height:44px;padding:0 12px;font-size:15px;color:var(--soft);opacity:.75}
+#adjustRow{max-width:460px;margin:0 auto}
+#adjustRow label{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:12px;width:100%;text-align:left}
+#adjustRow input{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 #controls{flex:none;padding:6px 16px 18px;text-align:center}
 #hint{margin:0 auto 12px;max-width:34em;color:var(--soft);min-height:1.45em}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
@@ -77,9 +82,10 @@ h2{font-size:clamp(32px,6vw,48px)}
 <body>
 
 <main id="booth" hidden>
+  <button id="adjust">Adjust</button>
   <div id="area">
     <div id="stage">
-      <video id="video" playsinline muted autoplay></video>
+      <div id="lens"><video id="video" playsinline muted autoplay></video></div>
       <canvas id="art" role="img" aria-label="Gallery wall of framed portraits"></canvas>
       <div id="window"><div id="count" aria-live="assertive"></div><div id="flash"></div></div>
     </div>
@@ -90,6 +96,12 @@ h2{font-size:clamp(32px,6vw,48px)}
       <button class="link" id="openGallery">Tonight's photos</button>
       <button class="main" id="shoot">Take my portraits</button>
       <button class="link" id="flip">Flip camera</button>
+    </div>
+    <div class="row" id="adjustRow" hidden>
+      <label>Zoom in <input type="range" id="zoom" min="1" max="2.5" step="0.01"></label>
+      <label>Up or down <input type="range" id="height" min="0" max="1" step="0.01"></label>
+      <button id="adjustReset">Reset</button>
+      <button id="adjustDone">Done</button>
     </div>
     <div class="row" id="shotRow" hidden>
       <button class="main" id="send">Text it to me</button>
@@ -145,6 +157,14 @@ const STRIP = {src: "strip.webp", w: 1400, h: 3010,
 /* ---------- the frame around the live camera: always upright, like a photo booth photo ---------- */
 const LIVE = {src: "portrait.webp", w: 1500, h: 2000, open: [240, 230, 1020, 1310], card: [430, 1752, 640, 178]};
 
+// How the camera is framed: zoom 1 is the widest; height 0 keeps the top of the picture, 1 the bottom.
+const START_VIEW = {zoom: 1.3, height: .35};
+let view = {...START_VIEW};
+try {
+  const v = JSON.parse(localStorage.getItem("portrait-studio-view"));
+  if (v?.zoom >= 1 && v.zoom <= 2.5 && v.height >= 0 && v.height <= 1) view = {zoom: v.zoom, height: v.height};
+} catch {}
+
 const video = $("video"), art = $("art"), ctx = art.getContext("2d");
 let mode = "intro";          // intro | live | counting | shot | gallery
 let frame = LIVE, stream = null, facing = "user", shot = null, idle = 0, lastTitle = "", opening = false;
@@ -192,12 +212,17 @@ function drawStrip({photos, order, title}) {
   ctx.font = 'italic 500 44px "Bodoni Moda", Georgia, serif';
   ctx.fillText("One night only, December 31", 700, 2952);
 }
-// Exactly what the live frame shows, upright even when the camera is wide. Never mirrored, so writing reads correctly.
-function grab() {
+// The part of the camera picture in use. The live view and the photos both come from this, so they always match.
+function crop() {
   const vw = video.videoWidth, vh = video.videoHeight, shape = LIVE.open[2] / LIVE.open[3];
-  const w = Math.min(vw, vh * shape), h = w / shape, s = Math.min(1, 1500 / h), c = document.createElement("canvas");
+  const w = Math.min(vw, vh * shape) / view.zoom, h = w / shape;
+  return {x: (vw - w) / 2, y: (vh - h) * view.height, w, h};
+}
+// Upright even when the camera is wide. Never mirrored, so writing reads correctly.
+function grab() {
+  const {x, y, w, h} = crop(), s = Math.min(1, 1500 / h), c = document.createElement("canvas");
   c.width = Math.round(w * s); c.height = Math.round(h * s);
-  c.getContext("2d").drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, c.width, c.height);
+  c.getContext("2d").drawImage(video, x, y, w, h, 0, 0, c.width, c.height);
   return c;
 }
 function shuffled(n) {
@@ -213,10 +238,16 @@ function layout() {
   $("stage").classList.toggle("strip", frame === STRIP);
   const [x, y, w, h] = frame.open || [0, 0, frame.w, frame.h];
   // The video reaches slightly under the moulding so no gap can show at the edge.
-  Object.assign(video.style, {left: x * s - 1 + "px", top: y * s - 1 + "px", width: w * s + 2 + "px", height: h * s + 2 + "px"});
+  Object.assign($("lens").style, {left: x * s - 1 + "px", top: y * s - 1 + "px", width: w * s + 2 + "px", height: h * s + 2 + "px"});
+  if (video.videoWidth) {
+    const c = crop(), k = (w * s + 2) / c.w, m = (h * s + 2) / c.h;
+    Object.assign(video.style, {left: -c.x * k + "px", top: -c.y * m + "px", width: video.videoWidth * k + "px", height: video.videoHeight * m + "px"});
+  }
   Object.assign($("window").style, {left: x * s + "px", top: y * s + "px", width: w * s + "px", height: h * s + "px"});
 }
 new ResizeObserver(layout).observe($("area"));
+video.addEventListener("loadedmetadata", layout);
+video.addEventListener("resize", layout);
 
 /* ---------- camera ---------- */
 async function startCamera() {
@@ -225,8 +256,10 @@ async function startCamera() {
   stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: facing, width: {ideal: 1920}, height: {ideal: 1440}}});
   // Some devices ignore the request and hand back the other camera.
   const got = stream.getVideoTracks()[0].getSettings?.().facingMode;
-  video.classList.toggle("selfie", (got || facing) === "user");
+  $("lens").classList.toggle("selfie", (got || facing) === "user");
   video.srcObject = stream;
+  // Opening Control Center can pause the camera; pick the picture up again when it comes back.
+  stream.getVideoTracks()[0].onunmute = () => video.play().catch(() => {});
   await video.play().catch(() => {});
 }
 function explain(e) {
@@ -291,6 +324,7 @@ function show(m) {
   $("liveRow").hidden = m === "shot"; $("shotRow").hidden = m !== "shot";
   $("liveRow").style.visibility = m === "counting" ? "hidden" : "";
   $("count").textContent = "";
+  $("adjust").hidden = m !== "live"; $("adjustRow").hidden = true;
 }
 function live() {
   shot = null; clearTimeout(idle);
@@ -306,7 +340,7 @@ addEventListener("pointerdown", touchIdle, true);
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
 async function shoot() {
-  if (mode !== "live") return;
+  if (mode !== "live" || !$("adjustRow").hidden) return;
   if (!video.videoWidth) { hint("The camera is still warming up. Try again in a second."); return; }
   show("counting"); hint("Look at the camera, not at yourself.");
   const n = $("count"), total = STRIP.slots.length, photos = [];
@@ -427,6 +461,19 @@ $("open").onclick = async () => {
   opening = false; $("open").disabled = false;
 };
 $("shoot").onclick = shoot;
+function adjusted() {
+  $("zoom").value = view.zoom; $("height").value = view.height; layout();
+  try { localStorage.setItem("portrait-studio-view", JSON.stringify(view)); } catch {}
+}
+$("adjust").onclick = () => {
+  if (mode !== "live") return;
+  $("adjust").hidden = $("liveRow").hidden = true; $("adjustRow").hidden = false;
+  hint("Photos will look just like this. This iPad remembers it."); adjusted();
+};
+$("zoom").oninput = e => { view.zoom = +e.target.value; adjusted(); };
+$("height").oninput = e => { view.height = +e.target.value; adjusted(); };
+$("adjustReset").onclick = () => { view = {...START_VIEW}; adjusted(); };
+$("adjustDone").onclick = live;
 $("flip").onclick = async () => {
   if (mode !== "live") return;
   facing = facing === "user" ? "environment" : "user"; $("flip").disabled = true;
@@ -445,7 +492,7 @@ $("discard").onclick = () => { const s = shot; if (!s) return; s.gone = true; fo
 $("next").onclick = live;
 $("openGallery").onclick = () => { if (mode === "live") gallery(); };
 $("closeGallery").onclick = live;
-addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && mode === "live" && !e.target.closest("button")) { e.preventDefault(); shoot(); } });
+addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && mode === "live" && !e.target.closest("button,input")) { e.preventDefault(); shoot(); } });
 }
 </script>
 </body>

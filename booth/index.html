@@ -71,7 +71,7 @@ h2{font-size:clamp(32px,6vw,48px)}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1100px;margin:0 auto 24px}
 #grid button{padding:0;border:0;border-radius:0;aspect-ratio:140/301}
 #grid img{width:100%;height:100%;object-fit:contain;display:block}
-#saves{max-width:1100px;margin:0 auto;justify-content:flex-start}
+#saves,#singles{max-width:1100px;margin:0 auto 14px;justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -113,6 +113,7 @@ h2{font-size:clamp(32px,6vw,48px)}
   <p id="galleryNote"></p>
   <div id="grid"></div>
   <div class="row" id="saves"></div>
+  <div class="row" id="singles"></div>
 </section>
 
 <script>
@@ -122,6 +123,7 @@ const $ = id => document.getElementById(id);
 /* ---------- things you might want to change ---------- */
 const COUNTDOWN = 5;                       // seconds between the tap and the first photo
 const BETWEEN = 3;                         // seconds between the photos after that
+const AFTER_SENDING = 8;                   // seconds from a sent text back to the camera, unless someone taps
 const IDLE_MINUTES = 3;                    // a finished wall gives way to the camera after this
 const MEDIUM = "Mixed company and champagne, 2026";
 const WAITING_TITLE = "Untitled (Your Face Here)";
@@ -253,13 +255,32 @@ const db = new Promise((ok, no) => {
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
 db.catch(() => {});
-async function store(how, fn) {
-  const t = (await db).transaction("photos", how), r = fn(t.objectStore("photos"));
+// The single shots have a database of their own, so walls saved by an earlier version of this page are untouched.
+const shotsDb = new Promise((ok, no) => {
+  const r = indexedDB.open("portrait-studio-shots", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("photos", {keyPath: "id"});
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+shotsDb.catch(() => {});
+async function store(how, fn, where = db) {
+  const t = (await where).transaction("photos", how), r = fn(t.objectStore("photos"));
   return new Promise((ok, no) => { t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
 }
 // Stored as bytes: older Safari versions lose Blobs kept in IndexedDB.
 const keep = async s => store("readwrite", o => o.put(s.record));
-const forget = id => store("readwrite", o => o.delete(id));
+const forget = async id => {
+  await store("readwrite", o => o.delete(id));
+  await store("readwrite", o => o.delete(IDBKeyRange.bound(id + "-", id + "-~")), shotsDb);
+};
+// The four single shots, without the wall around them.
+async function keepSingles(s) {
+  for (const [i, c] of s.photos.entries()) {
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .92)), bytes = await blob.arrayBuffer();
+    if (s.gone) return;
+    await store("readwrite", o => o.put({id: `${s.id}-${i + 1}`, bytes}), shotsDb);
+  }
+  if (s.gone) await forget(s.id);
+}
 const fileOf = r => new File([r.bytes], `remnants-2026-${r.id}.jpg`, {type: "image/jpeg"});
 
 /* ---------- screens ---------- */
@@ -305,7 +326,9 @@ async function shoot() {
   frame = STRIP;
   shot = {id: Date.now(), photos, order: shuffled(total), title: newTitle()};
   show("shot"); $("discard").textContent = "Retake"; $("rehang").hidden = false; $("next").textContent = "Next guest";
+  const s = shot;
   await finish();
+  keepSingles(s).catch(() => {});
 }
 function newTitle() {
   let t; do t = TITLES[Math.floor(Math.random() * TITLES.length)]; while (t === lastTitle);
@@ -317,16 +340,17 @@ async function finish() {
   drawStrip(s); layout(); touchIdle();
   const blob = await new Promise(r => art.toBlob(r, "image/jpeg", .9));
   const bytes = await blob.arrayBuffer();
-  if (shot !== s || s.version !== v) return;
+  if (s.gone || s.version !== v) return;
   s.record = {id: s.id, bytes}; s.file = fileOf(s.record);
-  $("send").disabled = false; sendHint();
+  // Saved even if the guest has already moved on.
+  if (shot === s) { $("send").disabled = false; sendHint(); }
   try { await keep(s); if (s.gone) await forget(s.id); } catch { /* sending still works without the stored copy */ }
 }
 const canShare = f => { try { return !!navigator.canShare?.({files: [f]}); } catch { return false; } };
 function sendHint() {
   const ok = canShare(shot.file);
   $("send").textContent = ok ? "Text it to me" : "Save it";
-  hint(ok ? "Tap the button, choose Messages, type your own number and send." : "This browser can't open a text, so your wall will download instead.");
+  hint(ok ? "Tap the button, then Messages. Type your number and send. It's already saved here too." : "This browser can't open a text, so your wall will download instead.");
 }
 async function send() {
   const s = shot; if (!s?.file) return;
@@ -337,7 +361,11 @@ async function send() {
   clearTimeout(idle);
   try {
     await navigator.share({files: [s.file]});
-    if (shot === s) hint("Someone else in the photos? Text it again, or tap Next guest.");
+    if (shot === s) {
+      hint("Done! Back to the camera in a moment. For someone else in the photos, tap Text it to me again.");
+      idle = setTimeout(() => { if (shot === s) live(); }, AFTER_SENDING * 1000);
+      return;
+    }
   } catch (e) {
     if (e.name !== "AbortError" && shot === s) hint("That didn't open. Tap the button once more.");
   }
@@ -359,12 +387,27 @@ async function gallery() {
     urls.push(u); i.src = u; i.alt = "Portrait taken at " + new Date(r.id).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
     b.append(i); b.onclick = () => reopen(r, f, i); $("grid").append(b);
   }
-  for (let k = 0; k < all.length; k += BATCH) {
-    const files = all.slice(k, k + BATCH).map(fileOf); if (!canShare(files[0])) break;
+  saveButtons($("saves"), all.map(fileOf), "gallery walls");
+  $("singles").textContent = "";
+  let n = 0; try { n = await store("readonly", o => o.count(), shotsDb); } catch {}
+  if (mode !== "gallery" || !n || !all.length || !canShare(fileOf(all[0]))) return;
+  // Loaded only when asked for: a whole night of single shots is a lot to hold in memory.
+  const b = document.createElement("button");
+  b.textContent = `Get the ${n} single shots`;
+  b.onclick = async () => {
+    b.disabled = true;
+    const singles = await store("readonly", o => o.getAll(), shotsDb).catch(() => []);
+    $("singles").textContent = ""; saveButtons($("singles"), singles.map(fileOf), "single shots");
+  };
+  $("singles").replaceChildren(b);
+}
+function saveButtons(row, files, what) {
+  for (let k = 0; k < files.length; k += BATCH) {
+    const some = files.slice(k, k + BATCH); if (!canShare(some[0])) break;
     const b = document.createElement("button");
-    b.textContent = all.length <= BATCH ? "Save all to Photos" : `Save ${k + 1} to ${k + files.length}`;
-    b.onclick = () => navigator.share({files}).catch(() => {});
-    $("saves").append(b);
+    b.textContent = files.length <= BATCH ? `Save all ${what} to Photos` : `Save ${what} ${k + 1} to ${k + some.length}`;
+    b.onclick = () => navigator.share({files: some}).catch(() => {});
+    row.append(b);
   }
 }
 async function reopen(r, file, img) {

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>The Permanent Collection: Remnants of 2026</title>
+<meta property="og:title" content="The Permanent Collection: photos from NYE">
+<meta property="og:description" content="See everyone's photos from the night and add your own.">
+<meta property="og:image" content="https://carynjosepher.github.io/remnants-2026/hero.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1d1d1f,#efede8);--soft:light-dark(#5c5b58,#b3b0a9);--rule:light-dark(#dedbd5,#34343a);--accent:light-dark(#6e1a2b,#e08a9b);--wine:#6e1a2b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Jost,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{padding:20px 0;font:700 20px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;line-height:1;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(44px,8vw,96px)}
+h1 span{display:block;color:var(--accent)}
+h2{font-size:clamp(28px,3.4vw,36px);margin-bottom:8px}
+.inv{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-size:clamp(19px,2.2vw,24px);color:var(--soft);margin:8px 0 10px}
+.lede{max-width:56ch;margin:16px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 40px;border:0;border-radius:999px;background:var(--wine);color:#fff;font:700 24px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-decoration:none;letter-spacing:.04em;margin:24px 0 32px;cursor:pointer}
+.btn:hover{background:#8a2438}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hero{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:50% 75%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 48px;padding:48px 0}
+.two p{margin:0;max-width:56ch}
+.setup{max-width:640px;padding-bottom:48px}
+label{display:block;font-weight:500;margin:24px 0 6px}
+input{width:100%;font:inherit;font-size:17px;padding:14px;border:1px solid var(--soft);border-radius:6px;background:transparent;color:inherit}
+.setup .btn{margin:16px 0}
+#msg{min-height:1.6em;margin:0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--rule);padding:28px 20px 40px;text-align:center;color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">Remnants of 2026</header>
+  <main>
+    <p class="inv">Now on view</p>
+    <h1>NYE Exhibition: <span>The Permanent Collection</span></h1>
+
+    <div id="guest" hidden>
+      <p class="lede">The exhibition has closed, but the evidence lives on. See everyone&rsquo;s photos from the night, and add the ones on your phone.</p>
+      <a class="btn" id="go" rel="noopener noreferrer">See and add photos</a>
+    </div>
+    <p class="lede" id="nolink" hidden style="margin-bottom:32px">This collection is for the artists who were there. Open the full link Caryn texted you to see the photos.</p>
+
+    <form class="setup" id="setup" hidden novalidate>
+      <p class="lede">Curator&rsquo;s office. Paste your shared album link to make the link you text to guests.</p>
+      <label for="album">Shared album link</label>
+      <input id="album" type="url" inputmode="url" autocomplete="off" placeholder="https://">
+      <button class="btn" type="submit">Make the guest link</button>
+      <p id="msg" role="status"></p>
+    </form>
+
+    <img class="hero" src="../hero.jpg" width="2000" height="1247" alt="A gallery with five white podiums displaying a phone, a receipt, a red wristband, a dead potted plant and a gym pass">
+
+    <div class="two" id="how" hidden>
+      <div><h2>Contribute your work</h2><p>Open the album, join if it asks, and add your photos and videos. Blurry ones count as abstract.</p></div>
+      <div><h2>On any phone</h2><p>On iPhone, the album opens in Photos. On Android or a computer, it opens in your browser, and you don&rsquo;t need an Apple account.</p></div>
+    </div>
+  </main>
+</div>
+<footer>Please keep this link between artists</footer>
+<script>
+{
+// The album link travels in the part of the address after "#", so it is never stored in this public site.
+const $=id=>document.getElementById(id);
+const allowed=s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&/(^|\.)icloud\.com$|^photos\.app\.goo\.gl$|^photos\.google\.com$/.test(u.hostname)?u.href:null}catch{return null}};
+const enc=s=>btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec=s=>{try{return atob(s.replace(/-/g,"+").replace(/_/g,"/"))}catch{return ""}};
+const show=()=>{
+  const h=location.hash.slice(1),url=h.startsWith("a=")?allowed(dec(h.slice(2))):null;
+  $("guest").hidden=$("how").hidden=!url;
+  $("setup").hidden=h!=="setup";
+  $("nolink").hidden=!!url||h==="setup";
+  if(url)$("go").href=url;
+};
+addEventListener("hashchange",show);show();
+$("setup").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const url=allowed($("album").value.trim()),m=$("msg");
+  if(!url){m.textContent="That doesn't look like an iCloud or Google Photos album link. Copy it from the album's sharing options and paste the whole thing.";return}
+  const link=location.origin+location.pathname+"#a="+enc(url);
+  m.textContent=link;
+  try{await navigator.clipboard.writeText(link);m.textContent="Copied. Text this to your guests: "+link}catch{}
+});
+}
+</script>
+</body>
+</html>

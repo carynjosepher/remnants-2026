@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>The Permanent Collection: Remnants of 2026</title>
 <meta property="og:title" content="The Permanent Collection: photos from NYE">
-<meta property="og:description" content="See everyone's photos from the night and add your own.">
+<meta property="og:description" content="Walk the gallery wall of photos from the night, and add your own.">
 <meta property="og:image" content="https://carynjosepher.github.io/remnants-2026/hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -36,10 +36,57 @@ input{width:100%;font:inherit;font-size:17px;padding:14px;border:1px solid var(-
 .setup .btn{margin:16px 0}
 #msg{min-height:1.6em;margin:0;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--rule);padding:28px 20px 40px;text-align:center;color:var(--soft);font-size:15px}
+
+/* gallery wall */
+.on-wall{overflow:hidden;background:#ebe5d8}
+.on-wall #plain,.on-wall footer{display:none}
+#wall{--h:calc(100dvh - 64px - var(--floor));--floor:13dvh;color-scheme:light;position:fixed;inset:0;color:#1d1d1f;background:linear-gradient(#f1ecdf,#e6dfcf) 0 0/100% calc(100% - var(--floor)) no-repeat,#8b6a4a}
+#wall header{position:absolute;inset:0 0 auto;z-index:2;height:64px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:700 20px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;color:#6e1a2b}
+#wall header a,.pill,.nav button{font:700 18px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em;background:var(--wine);color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 20px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;white-space:nowrap}
+#wall header a:hover,.pill:hover,.nav button:hover{background:#8a2438}
+#wall :focus-visible,#box :focus-visible{outline:3px solid #6e1a2b;outline-offset:4px}
+#track{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#track:focus-visible{outline-offset:-4px}
+#row{position:relative;display:flex;align-items:center;gap:clamp(36px,7vh,72px);width:max-content;min-width:100%;height:100%;padding:64px clamp(24px,6vw,90px) var(--floor)}
+#row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--floor);pointer-events:none;border-top:clamp(8px,1.6vh,14px) solid #faf8f2;box-shadow:inset 0 14px 18px -8px rgba(40,20,5,.5);background:repeating-linear-gradient(90deg,rgba(40,20,5,.28) 0 1px,transparent 1px 190px),linear-gradient(#a07c58,#7d5d3f)}
+.signage{flex:none;width:min(76vw,400px)}
+.signage img{display:block;width:min(100%,calc(var(--h)*.62));height:auto}
+.signage p{margin:20px 0 0;font-size:18px;line-height:1.5}
+.signage .it{font:italic 400 24px/1.25 "Bodoni Moda",Georgia,serif}
+.signage .btn{margin:20px 0 0;min-height:52px;font-size:21px;padding:0 30px}
+.bay{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h)*.035)}
+.bay figure{margin:0;display:flex;flex-direction:column;align-items:center}
+.stack figure:first-child{align-self:flex-start}.stack figure:last-child{align-self:flex-end}
+.pic{box-sizing:content-box;position:relative;display:block;padding:0;margin:0;background:#cfc7b6;cursor:pointer;height:min(calc(var(--h)*var(--s)),calc(72vw/var(--r)));aspect-ratio:var(--r);border-style:solid;border-color:transparent;filter:drop-shadow(0 8px 9px rgba(60,40,20,.38))}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.pic img.in{opacity:1}
+.pic::after{content:"";position:absolute;inset:0;box-shadow:inset 2px 4px 8px rgba(0,0,0,.4)}
+.ornate{border-width:calc(var(--h)*.062);border-image:url(frame-ornate.webp) 125 124 125 125}
+.bead{border-width:calc(var(--h)*.032);border-image:url(frame-bead.webp) 54}
+.wine{border-width:calc(var(--h)*.028);border-image:url(frame-wine.webp) 40}
+.black{border:calc(var(--h)*.013) solid #23252a;outline:0;background:#fffefa}
+.black img{box-sizing:border-box;padding:calc(var(--h)*.026)}
+.black::after{inset:calc(var(--h)*.026);box-shadow:inset 1px 2px 3px rgba(0,0,0,.3)}
+.play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(29,29,31,.72);z-index:1}
+.play::after{content:"";position:absolute;left:22px;top:17px;border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#fff}
+figcaption{margin-top:calc(var(--h)*.018);background:#fffefa;box-shadow:0 1px 3px rgba(60,40,20,.3);padding:3px 10px;font-size:13px;line-height:1.35;color:#45433f;text-align:center}
+.nav{position:absolute;right:20px;bottom:calc(var(--floor)*.5 - 26px);z-index:2;display:flex;gap:10px}
+.nav button,#box button{width:48px;height:48px;padding:0;justify-content:center;font-size:24px}
+@media(hover:none){.nav{display:none}}
+.pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--floor)*.5 - 22px);z-index:2}
+#box{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(18,16,14,.96);color:#fff}
+#box #view{position:absolute;inset:60px 0 76px;display:flex;align-items:center;justify-content:center}
+#box #view>*{max-width:100%;max-height:100%;object-fit:contain}
+#box button{position:absolute;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;line-height:1}
+#box button:focus-visible{outline-color:#fff}
+#shut{right:14px;top:8px}#prev{left:14px;bottom:14px}#next{right:14px;bottom:14px}
+#cap{position:absolute;left:76px;right:76px;bottom:26px;margin:0;text-align:center;font-size:16px}
+@media(max-height:480px){#wall{--floor:20px}#wall figcaption{display:none}.signage p{margin-top:8px;font-size:15px}.signage{width:420px}.signage .btn{margin-top:10px;min-height:44px}.nav{display:none}}
+@media(prefers-reduced-motion:reduce){.pic img{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="plain">
   <header class="top">Remnants of 2026</header>
   <main>
     <p class="inv">Now on view</p>
@@ -68,6 +115,16 @@ footer{border-top:1px solid var(--rule);padding:28px 20px 40px;text-align:center
   </main>
 </div>
 <footer>Please keep this link between artists</footer>
+<div id="wall" hidden>
+  <header><span id="count" role="status"></span><a class="add" rel="noopener noreferrer">Add photos</a></header>
+  <main id="track" tabindex="0" aria-label="Gallery wall, scrolls sideways"><div id="row"></div></main>
+  <div class="nav"><button id="left" aria-label="Scroll back">&larr;</button><button id="right" aria-label="Scroll on">&rarr;</button></div>
+  <button class="pill" id="fresh" hidden>New photos: rehang the wall</button>
+</div>
+<dialog id="box" aria-label="Photo">
+  <div id="view"></div><p id="cap"></p>
+  <button id="shut" aria-label="Close">&times;</button><button id="prev" aria-label="Previous">&larr;</button><button id="next" aria-label="Next">&rarr;</button>
+</dialog>
 <script>
 {
 // The album link travels in the part of the address after "#", so it is never stored in this public site.
@@ -81,8 +138,9 @@ const show=()=>{
   $("setup").hidden=h!=="setup";
   $("nolink").hidden=!!url||h==="setup";
   if(url)$("go").href=url;
+  const t=url&&url.match(/^https:\/\/photos\.icloud\.com\/shared\/album\/([\w-]+)/);
+  if(t)openWall(url,t[1]);else closeWall();
 };
-addEventListener("hashchange",show);show();
 $("setup").addEventListener("submit",async e=>{
   e.preventDefault();
   const url=allowed($("album").value.trim()),m=$("msg");
@@ -91,6 +149,147 @@ $("setup").addEventListener("submit",async e=>{
   m.textContent=link;
   try{await navigator.clipboard.writeText(link);m.textContent="Copied. Text this to your guests: "+link}catch{}
 });
+/* ---------- gallery wall ----------
+   Reads the iCloud shared album straight from Apple, the way the album's own web page does. Apple doesn't document
+   this, so any failure on the first read falls back to the plain page with its button. */
+const PATH="/database/1/com.apple.photos.cloud/production/";
+const post=async(url,body)=>{
+  const r=await fetch(url,{method:"POST",body:JSON.stringify(body),signal:AbortSignal.timeout(25000)}); // a plain-text body avoids a CORS preflight
+  if(!r.ok)throw Error("album "+r.status);
+  return r.json();
+};
+const readAlbum=async token=>{
+  const q="remapEnums=true&getCurrentSyncToken=true&sharing_url_key="+token;
+  const a=(await post("https://ckdatabasews.icloud.com"+PATH+"public/records/resolve?"+q,{shortGUIDs:[{value:token}]})).results?.[0];
+  const pass=a?.anonymousPublicAccess;
+  if(!pass||!/^https:\/\/p\d+-ckdatabasews\.icloud\.com(:443)?$/.test(pass.databasePartition))throw Error("album not open to the link");
+  const keys=["itemType","masterRef","assetDate","isHidden"];
+  for(const k of["JPEGThumb","JPEGMed","VidMed"])keys.push(`res${k}Res`,`res${k}Width`,`res${k}Height`,`res${k}FileType`);
+  const recs=[];let syncToken,more=true;
+  for(let i=0;more&&i<50;i++){
+    const z=(await post(pass.databasePartition+PATH+"shared/changes/zone?"+q+"&publicAccessAuthToken="+encodeURIComponent(pass.token),{zones:[{zoneID:a.zoneID,resultsLimit:200,desiredKeys:keys,...(syncToken&&{syncToken})}]})).zones?.[0];
+    if(!z||z.serverErrorCode)throw Error("album list");
+    recs.push(...z.records);syncToken=z.syncToken;more=z.moreComing;
+  }
+  const masters=new Map(recs.filter(r=>r.recordType==="CPLMaster"&&!r.deleted).map(r=>[r.recordName,r.fields]));
+  const out=[];
+  for(const r of recs){
+    if(r.recordType!=="CPLAsset"||r.deleted||r.fields.isHidden?.value)continue;
+    const m=masters.get(r.fields.masterRef?.value?.recordName);if(!m)continue;
+    // An edited photo keeps its edited copy on the asset, so look there first.
+    const res=k=>{
+      const f=r.fields[`res${k}Res`]?r.fields:m,v=f[`res${k}Res`]?.value?.downloadURL;if(!v)return null;
+      const ext=k[0]==="V"?(/quicktime/.test(f[`res${k}FileType`]?.value)?"mov":"mp4"):"jpg";
+      try{const u=new URL(v.replace("${f}","photo."+ext));
+        return u.protocol==="https:"&&/\.icloud-content\.com$/.test(u.hostname)?{url:u.href,w:+f[`res${k}Width`]?.value,h:+f[`res${k}Height`]?.value}:null}catch{return null}
+    };
+    const thumb=res("JPEGThumb"),med=res("JPEGMed")||thumb;if(!med)continue;
+    out.push({id:r.recordName,at:+r.fields.assetDate?.value||0,thumb:thumb||med,med,video:/movie|video|mpeg-4/.test(m.itemType?.value||"")?res("VidMed"):null,r:med.w&&med.h?med.w/med.h:.75});
+  }
+  return out.sort((x,y)=>x.at-y.at||(x.id<y.id?-1:1));
+};
+
+// Each bay hangs one picture, or two stacked: [frame, share of the wall's height]
+const BAYS=[[["ornate",.6]],[["black",.3],["wine",.27]],[["bead",.52]],[["wine",.28],["bead",.29]],[["black",.56]],[["bead",.27],["black",.31]],[["wine",.5]]];
+const when=t=>t?new Date(t).toLocaleString("en-US",{timeZone:"America/Los_Angeles",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+let album="",token="",pics=[],waiting=null,readAt=0,timer,at=0,reading=null;
+const find=id=>pics.find(p=>p.id===id);
+const readNow=()=>reading||=readAlbum(token).finally(()=>{reading=null});
+
+const load=(img,id)=>{
+  const p=find(id);if(!p)return;
+  const sharp=img.clientHeight*devicePixelRatio>p.thumb.h*1.3;
+  img.onload=()=>{
+    img.classList.add("in");
+    if(sharp&&!img.dataset.sharp){img.dataset.sharp=1;const big=new Image();big.onload=()=>{img.src=big.src};big.src=find(id)?.med.url||""}
+  };
+  // Apple's picture links last about 15 minutes. Get new ones and try again, twice at most.
+  img.onerror=async()=>{
+    const n=+(img.dataset.tries||0);if(n>1)return;img.dataset.tries=n+1;
+    try{if(Date.now()-readAt>5000)await refresh();const q=find(id);if(q)img.src=q.thumb.url}catch{}
+  };
+  img.src=p.thumb.url;
+};
+const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){near.unobserve(e.target);load(e.target,e.target.dataset.id)}},{root:$("track"),rootMargin:"0px 120% 0px 120%"});
+
+const sign=(end)=>{
+  const d=el("div","signage");
+  if(!end){const i=el("img");i.src="wordmark.webp";i.alt="Remnants of 2026";i.width=820;i.height=412;d.append(i)}
+  d.append(el("p","it",end?"The wall has room for more":"The Permanent Collection"));
+  d.append(el("p","",end?"Got photos from the night? Add them to the album and they’ll be hung here.":pics.length?"The exhibition has closed, but the evidence lives on. Scroll sideways to walk the wall, and tap a picture to step closer.":"Nothing is on the wall yet. Add the first photo and it will be hung here."));
+  if(end||!pics.length){const a=el("a","btn","Add photos");a.href=album;a.rel="noopener noreferrer";d.append(a)}
+  return d;
+};
+const hang=()=>{
+  near.disconnect();
+  const row=$("row"),keep=$("track").scrollLeft;row.textContent="";row.append(sign());
+  let i=0;
+  for(let b=0;i<pics.length;b++){
+    const plan=BAYS[b%BAYS.length],bay=el("div",plan.length>1?"bay stack":"bay");
+    for(const[frame,size]of plan){
+      const p=pics[i];if(!p)break;
+      const n=i++,f=el("figure"),btn=el("button","pic "+frame),img=el("img"),cap=el("figcaption");
+      btn.style.setProperty("--s",size);btn.style.setProperty("--r",Math.min(2.2,Math.max(.5,p.r)).toFixed(4));
+      img.alt="";img.dataset.id=p.id;img.referrerPolicy="no-referrer";
+      btn.setAttribute("aria-label",`${p.video?"Video":"Photo"} ${n+1} of ${pics.length}, ${when(p.at)}`);
+      btn.append(img);if(p.video)btn.append(el("span","play"));
+      btn.onclick=()=>step(n);
+      cap.append(when(p.at));f.append(btn,cap);bay.append(f);near.observe(img);
+    }
+    row.append(bay);
+  }
+  if(pics.length)row.append(sign(true));
+  $("count").textContent=pics.length?pics.length+(pics.length===1?" work on view":" works on view"):"";
+  $("track").scrollLeft=keep;
+};
+const refresh=async()=>{
+  const now=await readNow();readAt=Date.now();
+  const ids=new Set(now.map(p=>p.id)),same=now.length===pics.length&&pics.every(p=>ids.has(p.id));
+  if(same)pics=now;
+  else{ // leave the wall alone while someone is looking; only swap in working picture links
+    waiting=now;const by=new Map(now.map(p=>[p.id,p]));pics=pics.map(p=>by.get(p.id)||p);$("fresh").hidden=false;
+  }
+};
+$("fresh").onclick=()=>{pics=waiting||pics;waiting=null;$("fresh").hidden=true;hang();$("track").focus()};
+const poll=()=>{if(!document.hidden&&Date.now()-readAt>110000)refresh().catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(token)poll()});
+
+const closeWall=()=>{clearInterval(timer);token="";$("wall").hidden=true;document.body.classList.remove("on-wall")};
+const openWall=async(url,t)=>{
+  closeWall();token=t;album=url;pics=[];waiting=null;
+  document.querySelector(".add").href=url;
+  $("wall").hidden=false;document.body.classList.add("on-wall");
+  $("row").textContent="";$("count").textContent="Hanging the photos…";$("fresh").hidden=true;
+  try{const got=await readNow();if(token!==t)return;pics=got;readAt=Date.now();hang();timer=setInterval(poll,30000)}
+  catch(e){console.warn(e);if(token===t)closeWall()}
+};
+
+/* closer look */
+const step=n=>{
+  const p=pics[n];if(!p)return;at=n;
+  const v=$("view");v.textContent="";
+  const e=el(p.video?"video":"img");e.referrerPolicy="no-referrer";
+  if(p.video){e.controls=true;e.playsInline=true;e.autoplay=true;e.poster=p.med.url}else e.alt="Photo, "+when(p.at);
+  let tried=false;
+  e.onerror=async()=>{if(tried)return;tried=true;try{await refresh();const q=find(p.id);if(q&&at===n)e.src=(q.video||q.med).url}catch{}};
+  e.src=(p.video||p.med).url;v.append(e);
+  $("cap").textContent=when(p.at);$("prev").hidden=!n;$("next").hidden=n===pics.length-1;
+  if(!$("box").open)$("box").showModal();
+};
+$("prev").onclick=()=>step(at-1);$("next").onclick=()=>step(at+1);$("shut").onclick=()=>$("box").close();
+$("box").addEventListener("close",()=>{$("view").textContent="";const b=document.querySelectorAll(".pic")[at];b?.scrollIntoView({inline:"center",block:"nearest"});b?.focus({preventScroll:true})});
+$("box").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(at-1);if(e.key==="ArrowRight")step(at+1)});
+let sx=null;
+$("view").addEventListener("touchstart",e=>{sx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
+$("view").addEventListener("touchend",e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)step(at+(d<0?1:-1))});
+
+/* an ordinary mouse wheel walks along the wall */
+$("track").addEventListener("wheel",e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$("track").scrollLeft+=e.deltaY*(e.deltaMode===1?30:1)}},{passive:false});
+const walk=d=>$("track").scrollBy({left:d*innerWidth*.7,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+$("left").onclick=()=>walk(-1);$("right").onclick=()=>walk(1);
+
+addEventListener("hashchange",show);show();
 }
 </script>
 </body>
